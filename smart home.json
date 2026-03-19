@@ -1,0 +1,125 @@
+{
+  "name": "smart home",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smart-home",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        -96
+      ],
+      "id": "8de456ee-1f63-4911-bbca-9aecd30c4d69",
+      "name": "Webhook",
+      "webhookId": "95e2cb07-6ce6-40c4-86c4-d106424c6272"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a smart home AI system.\n\nUser input:\nTemperature: {{$json[\"temperature\"]}}\nMotion: {{$json[\"motion\"]}}\nTime: {{$json[\"time\"]}}\n\nRules:\n- If temperature > 30 → AC ON\n- If temperature < 15 → Heater ON\n- If motion = yes → Security ALERT\n- If motion = yes AND time = night → Light ON\n- Otherwise devices OFF\n\nReturn ONLY JSON like:\n{\n \"ac\": \"ON/OFF\",\n \"heater\": \"ON/OFF\",\n \"light\": \"ON/OFF\",\n \"security\": \"SAFE/ALERT\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "8ae9928d-50ae-4080-8581-aba52906a610",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        112
+      ],
+      "id": "5419585a-edb8-43a8-ba1f-c2edd95b8cb5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "en0rUoN6rIxQyDqX",
+          "name": "OpenAi account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        128,
+        -96
+      ],
+      "id": "0af23796-b272-4284-8abb-56e9943ebd57",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b162d4bd-15eb-48c0-ba63-34f2624ec5c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19c57a84d78a8bf9a5fbf9e79c4261baf8465742bc9621390d59a4abfc49ec7a"
+  },
+  "id": "sVQ84rkbqiCbCpRj",
+  "tags": []
+}
